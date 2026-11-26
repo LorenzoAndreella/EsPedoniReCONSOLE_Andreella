@@ -1,30 +1,15 @@
 namespace EsReGuardiePedoniCONSOLE;
 
-public class CGuardia
+public class CGuardia : CPersonaggio
 {
     private string nome;
-
-    public string Nome
+    
+    public CGuardia(string nom) : base(nom)
     {
-        get { return nome; }
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("Il nome non può essere nullo o vuoto.");
-            }
-
-            nome = value;
-        }
     }
 
-    public CGuardia(string nom)
+    public override void OnAttaccoAlRe(object? sender, EventArgs e)
     {
-        Nome = nom;
-    }
-
-    public void DifendiRe(object? sender, ReAttaccatoEventArgs e)
-    {
-        e.Risposte.Add($"La Guardia {Nome} sta difendendo");
+        Comunica($"La Guardia {Nome} sta difendendo");
     }
 }

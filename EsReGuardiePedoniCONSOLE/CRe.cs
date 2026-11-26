@@ -1,31 +1,17 @@
 namespace EsReGuardiePedoniCONSOLE;
 
-public class CRe
+public class CRe : CPersonaggio
 {
-    private string nome;
-
-    public string Nome
+ public CRe(string nom) : base(nom)
     {
-        get { return nome; }
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("Il nome non può essere nullo o vuoto.");
-            }
-
-            nome = value;
-        }
     }
 
-    public CRe(string nom)
+    public override void OnAttaccoAlRe(object? sender, EventArgs e)
     {
-        Nome = nom;
+        Comunica($"Il Re {Nome} è sotto attacco");
     }
 
-    public void ReAttaccato(object? sender, ReAttaccatoEventArgs e)
+    public override void OnCattura(object? sender, string nome)
     {
-        e.Risposte.Add($"Il Re {Nome} è sotto attacco");
     }
-
 }

@@ -1,31 +1,14 @@
 namespace EsReGuardiePedoniCONSOLE;
 
-public class CPedone
+public class CPedone : CPersonaggio
 {
-    private string nome;
-
-    public string Nome
+    public CPedone(string nom) : base(nom)
     {
-        get { return nome; }
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("Il nome non può essere nullo o vuoto.");
-            }
-
-            nome = value;
-        }
     }
 
-    public CPedone(string nom)
+    public override void OnAttaccoAlRe(object? sender, EventArgs e)
     {
-        Nome = nom;
+        Comunica($"Il Pedone {Nome} si sta preparando.");
     }
-
-    public void DifendiRe(object? sender, ReAttaccatoEventArgs e)
-    {
-        string mess = $"Il Pedone {Nome} si sta preparando.";
-        e.Risposte.Add(mess);
-    }
+   
 }

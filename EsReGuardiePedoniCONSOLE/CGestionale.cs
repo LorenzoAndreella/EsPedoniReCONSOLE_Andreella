@@ -4,16 +4,13 @@ namespace EsReGuardiePedoniCONSOLE;
 
 public class CGestionale
 {
-    //evento
-    public event EventHandler<ReAttaccatoEventArgs>? ReAttaccato;
-
-    //personaggi
-    public CRe Re { get; set; }
-
-    public ObservableCollection<CGuardia> Guardie { get; }
-    public ObservableCollection<CPedone> Pedoni { get; }
-
-    //input e output
+    public event EventHandler? AttaccoAlRe;
+    public event EventHandler<string>? Cattura;   
+    
+    public string NomeRe { get; private set; } = "";
+    public List<string> NomiGuardie { get; }
+    public List<string> NomiPedoni { get; }
+    
     public ObservableCollection<string> Registro { get; }
     public List<string> Comandi { get; }
     public bool Terminata { get; set; } = false;
@@ -23,24 +20,15 @@ public class CGestionale
 
     private string nomeFileInput = "input.txt";
     private string nomeFileOutput = "output.txt";
-
-    //costruttore
     public CGestionale()
     {
-        Guardie = new ObservableCollection<CGuardia>();
-        Pedoni = new ObservableCollection<CPedone>();
+        NomiGuardie = new List<string>();
+        NomiPedoni = new List<string>();
         Registro = new ObservableCollection<string>();
         Comandi = new List<string>();
         nomiUsati = new List<string>();
     }
-
-    protected virtual void OnReAttaccato(ReAttaccatoEventArgs e)
-    {
-        ReAttaccato?.Invoke(this, e);
-    }
-
-    //input
-
+    
     public void ControllaNome(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
@@ -49,35 +37,15 @@ public class CGestionale
         }
 
         nome = nome.Trim();
-        
-        if (nomiUsati.Contains(nome))
+
+        if (nomiUsati.Contains(nome, StringComparer.OrdinalIgnoreCase))
         {
             throw new ArgumentException($"Il nome '{nome}' è già stato utilizzato.");
         }
 
         nomiUsati.Add(nome);
     }
-    public void AggiungiRe(string nome)
-    {
-        ControllaNome(nome);
-        Re = new CRe(nome);
-        ReAttaccato += Re.ReAttaccato;
-    }
-    public void AggiungiGuardia(string nome)
-    {
-        ControllaNome(nome);
-        CGuardia guardia = new CGuardia(nome);
-        Guardie.Add(guardia);
-        ReAttaccato += guardia.DifendiRe;
-    }
 
-    public void AggiungiPedone(string nome)
-    {
-        ControllaNome(nome);
-        CPedone pedone = new CPedone(nome);
-        Pedoni.Add(pedone);
-        ReAttaccato += pedone.DifendiRe;
-    }
     public void LeggiInput()
     {
         if (!File.Exists(nomeFileInput))
@@ -93,10 +61,11 @@ public class CGestionale
             throw new ArgumentException("Il file di input deve contenere almeno 3 righe (re, guardie, pedoni).");
         }
 
-        ReAttaccato = null;
+        AttaccoAlRe = null;
+        Cattura = null;
 
-        Guardie.Clear();
-        Pedoni.Clear();
+        NomiGuardie.Clear();
+        NomiPedoni.Clear();
         Registro.Clear();
         Comandi.Clear();
 
@@ -105,23 +74,25 @@ public class CGestionale
 
         File.WriteAllText(nomeFileOutput, "");
 
-        AggiungiRe(righe[0].Trim());
-        
+        NomeRe = righe[0].Trim();
+        ControllaNome(NomeRe);
+
         string[] nomiGuardie = righe[1].Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         foreach (string nome in nomiGuardie)
         {
-           AggiungiGuardia(nome);
+            ControllaNome(nome);
+            NomiGuardie.Add(nome);
         }
 
         string[] nomiPedoni = righe[2].Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         foreach (string nome in nomiPedoni)
         {
-            AggiungiPedone(nome);
+            ControllaNome(nome);
+            NomiPedoni.Add(nome);
         }
 
-        // leggi comandi
         bool trovatoEnd = false;
 
         for (int i = 3; i < righe.Length; i++)
@@ -153,19 +124,12 @@ public class CGestionale
                 "Il file di input deve contenere il comando 'End' per terminare la simulazione.");
         }
     }
-
-    //attacco al re
-
-    public List<string> AttaccoRe(string NomeRe)
+    
+    public void ScriviOutput(string frase)
     {
-        ReAttaccatoEventArgs args = new ReAttaccatoEventArgs(NomeRe);
-        OnReAttaccato(args);
-
-        return args.Risposte;
+        File.AppendAllText(nomeFileOutput, frase + Environment.NewLine);
     }
-
-    //avanza di un comando
-
+    
     public void Avanza()
     {
         if (Terminata || comando >= Comandi.Count)
@@ -186,7 +150,7 @@ public class CGestionale
 
         if (comandoCorrente.Equals("Attacca Re", StringComparison.OrdinalIgnoreCase))
         {
-            EseguiAttacco();
+            AttaccoAlRe?.Invoke(this, EventArgs.Empty);
             return;
         }
 
@@ -196,7 +160,7 @@ public class CGestionale
 
             if (nome.Length > 0)
             {
-                EseguiCattura(nome);
+                Cattura?.Invoke(this, nome);
             }
             else
             {
@@ -204,58 +168,6 @@ public class CGestionale
             }
 
             return;
-        }
-
-        Registro.Add("Comando non valido");
-    }
-
-    public void EseguiAttacco()
-    {
-        if (Re == null)
-        {
-            throw new ArgumentException("Il Re non è stato trovato.");
-        }
-
-        List<string> risposte = AttaccoRe(Re.Nome);
-
-        if (risposte.Count > 0)
-        {
-            File.AppendAllText(nomeFileOutput, risposte[0] + Environment.NewLine);
-        }
-
-        foreach (string risposta in risposte)
-        {
-            Registro.Add(risposta);
-        }
-    }
-
-    public void EseguiCattura(string nome)
-    {
-        for (int i = 0; i < Guardie.Count; i++)
-        {
-            if (Guardie[i].Nome.Equals(nome, StringComparison.OrdinalIgnoreCase))
-            {
-                CGuardia guardia = Guardie[i];
-                ReAttaccato -= guardia.DifendiRe;
-                Guardie.Remove(guardia);
-                nomiUsati.Remove(guardia.Nome);
-
-                Registro.Add($"La Guardia {nome} è stata catturata.");
-                return;
-            }
-        }
-
-        for (int i = 0; i < Pedoni.Count; i++)
-        {
-            if (Pedoni[i].Nome.Equals(nome, StringComparison.OrdinalIgnoreCase))
-            {
-                CPedone pedone = Pedoni[i];
-                ReAttaccato -= pedone.DifendiRe;
-                Pedoni.Remove(pedone);
-                nomiUsati.Remove(pedone.Nome);
-                Registro.Add($"Il Pedone {nome} è stato catturato.");
-                return;
-            }
         }
 
         Registro.Add("Comando non valido");

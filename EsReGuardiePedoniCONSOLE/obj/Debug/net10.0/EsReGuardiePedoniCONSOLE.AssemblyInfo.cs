@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EsReGuardiePedoniCONSOLE")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+05411b3a77a1cab05da27e26ef6df7f4c98e1ccf")]
 [assembly: System.Reflection.AssemblyProductAttribute("EsReGuardiePedoniCONSOLE")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EsReGuardiePedoniCONSOLE")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

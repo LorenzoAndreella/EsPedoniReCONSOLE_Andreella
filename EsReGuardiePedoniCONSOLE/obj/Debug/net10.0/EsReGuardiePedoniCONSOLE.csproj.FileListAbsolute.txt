@@ -12,3 +12,4 @@
 /Users/lorenzoandreella/RiderProjects/EsReGuardiePedoniCONSOLE/EsReGuardiePedoniCONSOLE/obj/Debug/net10.0/EsReGuardiePedoniCONSOLE.pdb
 /Users/lorenzoandreella/RiderProjects/EsReGuardiePedoniCONSOLE/EsReGuardiePedoniCONSOLE/obj/Debug/net10.0/EsReGuardiePedoniCONSOLE.genruntimeconfig.cache
 /Users/lorenzoandreella/RiderProjects/EsReGuardiePedoniCONSOLE/EsReGuardiePedoniCONSOLE/obj/Debug/net10.0/ref/EsReGuardiePedoniCONSOLE.dll
+/Users/lorenzoandreella/RiderProjects/EsReGuardiePedoniCONSOLE/EsReGuardiePedoniCONSOLE/obj/Debug/net10.0/EsReGuardiePedoniCONSOLE.sourcelink.json
